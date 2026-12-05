@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${marca} + ' — Catalogo de Muebles en Melamina'">CORPAYS — Catalogo</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a href="/" class="brand">CORPAYS</a>
+        <form class="search-box" method="get" action="/">
+            <input type="hidden" name="categoria" th:value="${categoriaSeleccionada}">
+            <input type="text" name="q" th:value="${busqueda}" placeholder="Buscar tocador, ropero, zapatera...">
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container">
+        <h1>Muebles en Melamina de 18 mm</h1>
+        <p>Disenos funcionales, medidas precisas y acabados personalizados para tu hogar.</p>
+        <div class="filters">
+            <a th:href="@{/(q=${busqueda})}"
+               th:classappend="${categoriaSeleccionada == 'Todos'} ? 'active' : ''"
+               class="chip">Todos</a>
+            <a th:each="cat : ${categorias}"
+               th:href="@{/(categoria=${cat}, q=${busqueda})}"
+               th:text="${cat}"
+               th:classappend="${categoriaSeleccionada == cat} ? 'active' : ''"
+               class="chip">Categoria</a>
+        </div>
+    </div>
+</section>
+
+<main class="container grid" id="catalogo-grid">
+    <article class="card" th:each="m : ${muebles}">
+        <img th:src="${m.imagenUrl}" th:alt="${m.nombre}" loading="lazy">
+        <div class="card-body">
+            <div class="meta">
+                <span class="badge" th:text="${m.categoria}">Categoria</span>
+                <span class="spec" th:text="${m.espesorMm} + ' mm'">18 mm</span>
+                <span class="spec led" th:if="${m.incluyeLed}">LED</span>
+            </div>
+            <h2 th:text="${m.nombre}">Nombre del mueble</h2>
+            <p class="dims" th:text="'Medidas: ' + ${m.dimensionesCm}">Medidas</p>
+            <p class="desc" th:text="${m.descripcion}">Descripcion</p>
+
+            <div class="colors" th:if="${!#lists.isEmpty(m.coloresDisponibles)}">
+                <button type="button"
+                        class="color-btn"
+                        th:each="color, iterStat : ${m.coloresDisponibles}"
+                        th:text="${color}"
+                        th:classappend="${iterStat.first} ? 'selected' : ''"
+                        onclick="seleccionarColor(this)">Color</button>
+            </div>
+
+            <div class="card-footer">
+                <strong class="price" th:text="'S/ ' + ${#numbers.formatDecimal(m.precioSoles, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</strong>
+                <a class="btn-cotizar"
+                   th:href="@{https://wa.me/51900000000(text='Hola CORPAYS, me interesa el modelo ' + ${m.nombre} + ' (' + ${m.dimensionesCm} + ')')}"
+                   target="_blank" rel="noopener">Consultar</a>
+            </div>
+        </div>
+    </article>
+</main>
+
+<script th:src="@{/js/catalogo.js}"></script>
+</body>
+</html>
